@@ -2,7 +2,7 @@
 import '@testing-library/jest-dom'
 
 // Mock window.matchMedia
-Object.defineProperty(window, 'matchMedia', {
+Object.defineProperty(globalThis, 'matchMedia', {
   writable: true,
   value: jest.fn().mockImplementation(query => ({
     matches: false,
@@ -26,7 +26,7 @@ class MockIntersectionObserver {
   disconnect() { return null; }
 }
 
-window.IntersectionObserver = MockIntersectionObserver;
+globalThis.IntersectionObserver = MockIntersectionObserver;
 
 // Mock ResizeObserver
 class MockResizeObserver {
@@ -35,4 +35,4 @@ class MockResizeObserver {
   disconnect() { return null; }
 }
 
-window.ResizeObserver = MockResizeObserver; 
+globalThis.ResizeObserver = MockResizeObserver; 

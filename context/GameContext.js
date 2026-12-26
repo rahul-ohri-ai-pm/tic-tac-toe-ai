@@ -1,4 +1,4 @@
-import { createContext, useState, useCallback } from 'react'
+import { createContext, useState, useCallback, useRef } from 'react'
 
 export const GameContext = createContext()
 
@@ -16,6 +16,7 @@ export function GameProvider({ children }) {
   const [winningLine, setWinningLine] = useState(null)
   const [isAIMode, setIsAIMode] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
+  const aiTimer = useRef(null)
 
   const checkWinner = useCallback((squares) => {
     for (const [a, b, c] of WINNING_COMBINATIONS) {
@@ -101,7 +102,7 @@ export function GameProvider({ children }) {
       setIsProcessing(true);
       setCurrentPlayer('O');
       
-      setTimeout(() => {
+      aiTimer.current = setTimeout(() => {
         const aiMove = findBestMove([...newBoard]);
         if (aiMove !== null) {
           const aiBoard = [...newBoard];
@@ -123,6 +124,8 @@ export function GameProvider({ children }) {
   }, [board, currentPlayer, winner, isProcessing, isAIMode, checkWinner, findBestMove]);
 
   const resetGame = useCallback(() => {
+    // A pending AI move belongs to the old board
+    clearTimeout(aiTimer.current);
     setBoard(INITIAL_BOARD);
     setCurrentPlayer('X');
     setWinner(null);
