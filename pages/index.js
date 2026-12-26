@@ -104,7 +104,7 @@ export default function Home() {
     <div className={styles.container}>
       <h1 className={styles.title}>Tic Tac Toe</h1>
 
-      {currentWinner && (
+      {currentWinner && currentWinner !== 'draw' && (
         <Confetti
           width={windowSize.width}
           height={windowSize.height}
@@ -175,7 +175,9 @@ export default function Home() {
         <div className={styles.gameContainer}>
           <div className={styles.gameContent}>
             <div className={styles.status}>
-              {currentWinner
+              {currentWinner === 'draw'
+                ? "It's a draw"
+                : currentWinner
                 ? `Winner: ${currentWinner}`
                 : mode === ONLINE
                 ? isYourTurn

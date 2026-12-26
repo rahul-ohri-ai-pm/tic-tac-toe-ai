@@ -79,13 +79,23 @@ app.get('/health', (req, res) => {
 const games = new Map();
 let activeConnections = 0;
 
-// Simple root endpoint
-app.get('/', (req, res) => {
-  res.send('Server is running');
-});
-
 // Game logic functions
-const generateRoomId = () => Math.random().toString(36).substring(2, 8);
+const generateRoomId = () => {
+  let id;
+  do {
+    id = Math.random().toString(36).substring(2, 8);
+  } while (games.has(id));
+  return id;
+};
+
+// Ends every game this socket is in and tells the opponent, whose screen then goes back to the start.
+const leaveGames = (socket) => {
+  for (const roomId of [...socket.rooms]) {
+    if (!games.delete(roomId)) continue;
+    socket.to(roomId).emit('playerLeft');
+    io.in(roomId).socketsLeave(roomId);
+  }
+};
 
 const checkWinner = (board) => {
   const lines = [
@@ -110,6 +120,7 @@ io.on('connection', (socket) => {
 
   // Game event handlers
   socket.on('game:create', () => {
+    leaveGames(socket);
     const roomId = generateRoomId();
     games.set(roomId, {
       players: [socket.id],
@@ -123,6 +134,8 @@ io.on('connection', (socket) => {
   });
 
   socket.on('game:join', (roomId) => {
+    if (socket.rooms.has(roomId)) return; // double click on Join
+    leaveGames(socket);
     const game = games.get(roomId);
     if (!game) {
       socket.emit('error', { message: 'Game not found' });
@@ -142,9 +155,11 @@ io.on('connection', (socket) => {
     });
   });
 
-  socket.on('makeMove', ({ roomId, index }) => {
+  socket.on('makeMove', (move) => {
+    // Anyone can send anything here, and an uncaught error stops the server for everyone.
+    const { roomId, index } = move ?? {};
     const game = games.get(roomId);
-    if (!game) return;
+    if (!game || game.winner || !Number.isInteger(index)) return;
 
     const playerIndex = game.players.indexOf(socket.id);
     const isValidMove = playerIndex !== -1 &&
@@ -157,6 +172,8 @@ io.on('connection', (socket) => {
     const result = checkWinner(game.board);
 
     if (result) {
+      game.winner = result.winner;
+      game.winningLine = result.line;
       io.to(roomId).emit('gameOver', {
         board: game.board,
         winner: result.winner,
@@ -177,7 +194,8 @@ io.on('connection', (socket) => {
   // Handle game reset
   socket.on('resetGame', (roomId) => {
     const game = games.get(roomId);
-    if (game) {
+    // Finished games only: a second "Play Again" click must not wipe a new game's first move.
+    if (game?.winner && game.players.includes(socket.id)) {
       // Reset game state
       game.board = Array(9).fill(null);
       game.currentPlayer = 'X';
@@ -193,30 +211,14 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Handle disconnection
+  socket.on('leaveGame', () => leaveGames(socket));
+
+  // 'disconnecting', because socket.rooms is already empty in 'disconnect'
+  socket.on('disconnecting', () => leaveGames(socket));
+
   socket.on('disconnect', () => {
     activeConnections--;
     console.log(`Client disconnected: ${socket.id} (Total: ${activeConnections})`);
-
-    const roomId = Array.from(socket.rooms).find(room => room !== socket.id);
-    if (roomId) {
-      const game = games.get(roomId);
-      if (game) {
-        // Remove the disconnected player from the game
-        game.players = game.players.filter(player => player !== socket.id);
-        
-        // If there are no players left, delete the game
-        if (game.players.length === 0) {
-          games.delete(roomId);
-        } else {
-          // Notify the remaining player that their opponent has left
-          io.to(roomId).emit('opponentLeft', {
-            message: 'Your opponent has left the game',
-            players: game.players
-          });
-        }
-      }
-    }
   });
 });
 

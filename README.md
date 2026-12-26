@@ -1,12 +1,11 @@
 # Tic Tac Toe Game
 
-A modern implementation of the classic Tic Tac Toe game with multiple game modes, including local multiplayer, AI opponent, and online multiplayer functionality.
+A modern implementation of the classic Tic Tac Toe game with multiple game modes, with an AI opponent and online multiplayer.
 
 ## Features
 
 - 🎮 Multiple Game Modes:
-  - Local 2-Player Mode
-  - AI Opponent (with different difficulty levels)
+  - AI Opponent
   - Online Multiplayer Mode
 
 - 🎯 Game Features:
@@ -70,7 +69,10 @@ A modern implementation of the classic Tic Tac Toe game with multiple game modes
 
 ### Running the Application
 
-1. Start the backend server:
+1. Let the server accept your local page: copy `server/.env.example` to `server/.env` and
+   set `CORS_ORIGIN=http://localhost:3000` in it.
+
+2. Start the backend server:
    ```bash
    cd server
    npm run start
@@ -78,25 +80,19 @@ A modern implementation of the classic Tic Tac Toe game with multiple game modes
    yarn start
    ```
 
-2. In a new terminal, start the frontend:
+3. In a new terminal, start the frontend:
    ```bash
    npm run dev
    # or
    yarn dev
    ```
 
-3. Open [http://localhost:3000](http://localhost:3000) in your browser.
+4. Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## Game Modes
 
-### Local 2-Player Mode
-- Play against a friend on the same device
-- Take turns clicking on the board to make moves
-- Winner is announced when a player gets three in a row
-
 ### AI Mode
 - Play against the computer
-- Multiple difficulty levels available
 - AI uses minimax algorithm for optimal moves
 
 ### Online Multiplayer Mode

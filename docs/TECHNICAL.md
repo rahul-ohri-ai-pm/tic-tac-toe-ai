@@ -13,22 +13,15 @@ The frontend is built with Next.js and uses a component-based architecture with 
    - Displays game pieces (X/O)
    - Shows winning line
 
-2. **Game Component**
-   - Controls game flow
-   - Manages turn state
-   - Handles win detection
-   - Controls game reset
-
-3. **Menu Component**
-   - Mode selection interface
-   - Room creation/joining for multiplayer
-   - Game settings
+2. **Home page** (`pages/index.js`)
+   - Mode selection and room creation/joining
+   - Turn and result messages
+   - Play Again and Back to Menu
 
 #### State Management:
 1. **GameContext**
    - Game state (board, current player, winner)
    - Game mode
-   - AI difficulty level
    - Win detection logic
 
 2. **SocketContext**
@@ -56,12 +49,12 @@ The backend uses Node.js with Socket.io for real-time communication.
 1. **Room Events**
    - `game:create`: Create new game room
    - `game:join`: Join existing room
-   - `game:leave`: Leave current room
+   - `leaveGame`: Leave current room
 
 2. **Game Events**
-   - `move:made`: Player made a move
-   - `game:reset`: Reset game state
-   - `game:over`: Game ended
+   - `makeMove` / `moveMade`: Player made a move
+   - `resetGame` / `gameReset`: Start again after a finished game
+   - `gameOver`: Game ended
 
 3. **Connection Events**
    - `connect`: New player connection
@@ -72,15 +65,9 @@ The backend uses Node.js with Socket.io for real-time communication.
 
 The AI opponent uses the Minimax algorithm with the following features:
 
-1. **Difficulty Levels**
-   - Easy: Random moves
-   - Medium: Mix of random and optimal moves
-   - Hard: Optimal moves using Minimax
-
-2. **Minimax Algorithm**
+1. **Minimax Algorithm**
    - Depth-first search of game tree
    - Evaluation of board positions
-   - Alpha-beta pruning for optimization
 
 ## Data Flow
 
@@ -112,27 +99,3 @@ The AI opponent uses the Minimax algorithm with the following features:
    - Unique socket IDs
    - Room-based access control
    - Disconnection handling
-
-## Performance Optimizations
-
-1. **Frontend**
-   - React memo for expensive components
-   - Optimized re-renders
-   - Lazy loading for game modes
-
-2. **Backend**
-   - Efficient room management
-   - Optimized game state updates
-   - Memory cleanup for ended games
-
-## Error Handling
-
-1. **Client-side**
-   - Connection error recovery
-   - Invalid move handling
-   - UI error boundaries
-
-2. **Server-side**
-   - Room management errors
-   - Invalid game state handling
-   - Connection timeout handling 

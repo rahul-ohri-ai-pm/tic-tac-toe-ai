@@ -19,12 +19,13 @@
 2. **Environment Variables**
    Create a `.env.local` file in the root directory:
    ```
-   NEXT_PUBLIC_SOCKET_URL=http://localhost:3001
+   NEXT_PUBLIC_SERVER_URL=http://localhost:3001
    ```
 
    Create a `.env` file in the server directory:
    ```
    PORT=3001
+   CORS_ORIGIN=http://localhost:3000
    ```
 
 ## Development Workflow
@@ -42,11 +43,6 @@
 
 2. **Code Style**
    - Follow the existing code style
-   - Use ESLint and Prettier configurations
-   - Run linting before committing:
-     ```bash
-     npm run lint
-     ```
 
 3. **Making Changes**
    - Create a new branch for each feature/fix
@@ -58,11 +54,7 @@
 
 1. **Running Tests**
    ```bash
-   # Run frontend tests
-   npm test
-
-   # Run backend tests
-   cd server
+   # Runs the frontend and server tests. Install both sets of dependencies first.
    npm test
    ```
 
@@ -70,7 +62,6 @@
    - Unit tests for components
    - Integration tests for game logic
    - Socket event tests
-   - End-to-end tests for full gameplay
 
 ## Debugging
 

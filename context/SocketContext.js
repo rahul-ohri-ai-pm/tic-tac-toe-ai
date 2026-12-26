@@ -121,23 +121,8 @@ export function SocketProvider({ children }) {
       setWinner(null);
       setWinningLine(null);
       
-      if (gamePlayers) {
-        setPlayers(gamePlayers);
-        const playerIndex = gamePlayers.indexOf(newSocket.id);
-        setIsYourTurn(playerIndex === 0);
-      } else {
-        setIsYourTurn(isHost);
-      }
-    });
-
-    newSocket.on('playerDisconnected', () => {
-      alert('Other player disconnected');
-      setRoomId(null);
-      setPlayers([]);
-      setIsYourTurn(false);
-      setGameBoard(INITIAL_BOARD);
-      setWinner(null);
-      setWinningLine(null);
+      setPlayers(gamePlayers);
+      setIsYourTurn(gamePlayers.indexOf(newSocket.id) === 0);
     });
 
     newSocket.on('playerLeft', () => {
@@ -152,7 +137,7 @@ export function SocketProvider({ children }) {
     return () => {
       newSocket.disconnect();
     };
-  }, [isHost]);
+  }, []);
 
   const resetGameState = useCallback(() => {
     setRoomId(null);
